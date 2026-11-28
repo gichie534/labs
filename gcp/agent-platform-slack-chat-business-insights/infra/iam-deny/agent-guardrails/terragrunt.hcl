@@ -11,7 +11,7 @@ include "root" {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/iam-deny-policy"
+  source = "${include.root.locals.catalog_git}/iam-deny-policy?ref=gcp-iam-deny-policy-v0.1.0"
 }
 
 dependency "agent" {

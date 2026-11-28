@@ -12,7 +12,7 @@ locals {
 
 terraform {
   # Local path while the module change (push_subscriptions) is unreleased.
-  source = "${include.root.locals.catalog_local}/pubsub-topic"
+  source = "${include.root.locals.catalog_git}/pubsub-topic?ref=gcp-pubsub-topic-v0.2.0"
 }
 
 dependency "ingress_sa" {

@@ -12,7 +12,7 @@ locals {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/cloud-run-service"
+  source = "${include.root.locals.catalog_git}/cloud-run-service?ref=gcp-cloud-run-service-v0.1.0"
 }
 
 dependency "ingress_sa" {

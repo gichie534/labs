@@ -56,11 +56,8 @@ locals {
     managed-by = "terragrunt"
   }
 
-  # --- Module sources. Tagged modules are pinned by ?ref=. Modules that are new or changed for this lab are read
-  # from a sibling checkout of the catalog while they are being iterated on; switch each to a pinned tag once it is
-  # released (see README "Module versions").
-  catalog_git   = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/gcp"
-  catalog_local = "${get_repo_root()}/../infrastructure-catalog/modules/gcp"
+  # --- Module sources: every unit pins a catalog module with ?ref=<tag>.
+  catalog_git = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/gcp"
 }
 
 generate "provider" {

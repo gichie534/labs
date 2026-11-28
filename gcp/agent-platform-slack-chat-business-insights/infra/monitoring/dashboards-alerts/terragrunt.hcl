@@ -17,7 +17,7 @@ locals {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/monitoring"
+  source = "${include.root.locals.catalog_git}/monitoring?ref=gcp-monitoring-v0.1.0"
 }
 
 dependency "agent" {

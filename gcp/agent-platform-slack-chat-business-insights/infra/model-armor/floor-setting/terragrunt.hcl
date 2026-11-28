@@ -10,7 +10,7 @@ include "root" {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/model-armor-floorsetting"
+  source = "${include.root.locals.catalog_git}/model-armor-floorsetting?ref=gcp-model-armor-floorsetting-v0.1.0"
 }
 
 dependencies {

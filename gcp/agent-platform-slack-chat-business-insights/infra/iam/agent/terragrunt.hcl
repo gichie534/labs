@@ -19,7 +19,7 @@ locals {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/principal-iam"
+  source = "${include.root.locals.catalog_git}/principal-iam?ref=gcp-principal-iam-v0.1.0"
 }
 
 dependency "agent" {

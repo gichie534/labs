@@ -69,8 +69,7 @@ Why it's shaped like this is in the ADRs:
 ## Infrastructure units
 
 Small Terragrunt units under `infra/<type>/<name>/`, grouped by the kind of object they create, each sourcing one
-catalog module. Modules marked **local** are new or changed for this lab and are read from a sibling checkout of
-`infrastructure-catalog` while they are iterated on (see [Module versions](#module-versions)).
+catalog module pinned by git tag (see [Module versions](#module-versions)).
 
 ```
 infra/
@@ -91,19 +90,19 @@ infra/
 | `project/` | `gcp/project-services` | `gcp-project-services-v0.1.0` |
 | `buckets/` | `gcp/gcs` | `gcp-gcs-v0.1.0` |
 | `bigquery/` | `gcp/bigquery-dataset` | `gcp-bigquery-dataset-v0.1.0` |
-| `cloud-sql/` | `gcp/cloud-sql-postgres` | **local** (`data_api_access`, PSC, SA output) |
+| `cloud-sql/` | `gcp/cloud-sql-postgres` | `gcp-cloud-sql-postgres-v0.4.0` |
 | `sa/` | `gcp/service-account` | `gcp-service-account-v0.1.0` |
-| `iam/` | `gcp/principal-iam` | **local** (new) |
+| `iam/` | `gcp/principal-iam` | `gcp-principal-iam-v0.1.0` |
 | `secrets/` | `gcp/secret-manager` | `gcp-secret-manager-v0.1.0` |
-| `agent-runtime/` | `gcp/agent-runtime` | **local** (new) |
-| `agent-gateway/` (opt-in) | `gcp/agent-gateway` | **local** (new) |
-| `model-armor/` | `gcp/model-armor-floorsetting` | **local** (new) |
-| `iam-deny/` | `gcp/iam-deny-policy` | **local** (new) |
-| `cloud-run/` | `gcp/cloud-run-service` | **local** (new) |
-| `pubsub/` | `gcp/pubsub-topic` | **local** (`push_subscriptions`) |
+| `agent-runtime/` | `gcp/agent-runtime` | `gcp-agent-runtime-v0.1.0` |
+| `agent-gateway/` (opt-in) | `gcp/agent-gateway` | `gcp-agent-gateway-v0.1.0` |
+| `model-armor/` | `gcp/model-armor-floorsetting` | `gcp-model-armor-floorsetting-v0.1.0` |
+| `iam-deny/` | `gcp/iam-deny-policy` | `gcp-iam-deny-policy-v0.1.0` |
+| `cloud-run/` | `gcp/cloud-run-service` | `gcp-cloud-run-service-v0.1.0` |
+| `pubsub/` | `gcp/pubsub-topic` | `gcp-pubsub-topic-v0.2.0` |
 | `artifact-registry/` | `gcp/artifact-registry` | `gcp-artifact-registry-v0.2.0` |
 | `monitoring/channels` | `gcp/notification-channels` | `gcp-notification-channels-v0.1.0` |
-| `monitoring/dashboards-alerts` | `gcp/monitoring` | **local** (new) |
+| `monitoring/dashboards-alerts` | `gcp/monitoring` | `gcp-monitoring-v0.1.0` |
 | `wif/` | `gcp/workload-identity-federation` | `gcp-workload-identity-federation-v0.2.1` |
 
 Pinned: Terraform `1.16.4`, Terragrunt `1.0.7` (tenv), google provider `~> 8.12` in the new modules, Python `3.14` (local and on Agent Runtime), ADK
@@ -235,11 +234,11 @@ small and partitioned), Cloud Run and Pub/Sub (free tier in practice). Tear down
 
 ## Module versions
 
-New and changed modules in `infrastructure-catalog` that this lab reads by local path. After `task check`
-and `task test` in the catalog, tag them and switch each unit's `source` to
-`${include.root.locals.catalog_git}/<module>?ref=<tag>`:
+Every unit sources `${include.root.locals.catalog_git}/<module>?ref=<tag>`; the tags are listed in
+[Infrastructure units](#infrastructure-units). These modules were released for this lab (see the catalog's
+`CHANGELOG.md`):
 
-| Module                         | Change                                                             | Suggested tag                         |
+| Module                         | Change                                                             | Tag                                   |
 | ------------------------------ | ------------------------------------------------------------------ | ------------------------------------- |
 | `gcp/agent-runtime`            | new                                                                | `gcp-agent-runtime-v0.1.0`            |
 | `gcp/principal-iam`            | new                                                                | `gcp-principal-iam-v0.1.0`            |
@@ -247,6 +246,12 @@ and `task test` in the catalog, tag them and switch each unit's `source` to
 | `gcp/model-armor-floorsetting` | new                                                                | `gcp-model-armor-floorsetting-v0.1.0` |
 | `gcp/iam-deny-policy`          | new                                                                | `gcp-iam-deny-policy-v0.1.0`          |
 | `gcp/monitoring`               | new                                                                | `gcp-monitoring-v0.1.0`               |
-| `gcp/agent-gateway`            | new                                                                | `gcp-agent-gateway-v0.1.0`            |
-| `gcp/cloud-sql-postgres` | `data_api_access` input, `data_api_access` + service account outputs; provider `>= 8.12` | `gcp-cloud-sql-postgres-v0.4.0`       |
+| `gcp/agent-gateway`            | new (preview)                                                      | `gcp-agent-gateway-v0.1.0`            |
+| `gcp/cloud-sql-postgres`       | `data_api_access`, PSC, service account output; provider `>= 8.12` | `gcp-cloud-sql-postgres-v0.4.0`       |
 | `gcp/pubsub-topic`             | `push_subscriptions`                                               | `gcp-pubsub-topic-v0.2.0`             |
+
+They were tagged after `fmt`, `validate`, docs and `go vet` checks, without running their Terratest suites.
+
+To iterate on a module again, point that unit's `source` at a sibling checkout
+(`${get_repo_root()}/../infrastructure-catalog/modules/gcp/<module>`) and switch back to a new tag before the
+lab is done.

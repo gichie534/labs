@@ -14,7 +14,7 @@ locals {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/agent-runtime"
+  source = "${include.root.locals.catalog_git}/agent-runtime?ref=gcp-agent-runtime-v0.1.0"
 }
 
 dependencies {

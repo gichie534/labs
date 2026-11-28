@@ -17,7 +17,7 @@ include "root" {
 
 terraform {
   # Local path while the module change (data_api_access, PSC, service account output) is unreleased.
-  source = "${include.root.locals.catalog_local}/cloud-sql-postgres"
+  source = "${include.root.locals.catalog_git}/cloud-sql-postgres?ref=gcp-cloud-sql-postgres-v0.4.0"
 }
 
 dependencies {

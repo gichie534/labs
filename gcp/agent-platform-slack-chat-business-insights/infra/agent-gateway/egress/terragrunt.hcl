@@ -47,7 +47,7 @@ locals {
 }
 
 terraform {
-  source = "${include.root.locals.catalog_local}/agent-gateway"
+  source = "${include.root.locals.catalog_git}/agent-gateway?ref=gcp-agent-gateway-v0.1.0"
 }
 
 dependency "agent" {
