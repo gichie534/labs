@@ -1,0 +1,13 @@
+.env
+.task/
+.terragrunt-cache/
+**/.terraform/
+**/.terraform.lock.hcl
+build/
+reports/
+app/python/.venv/
+app/python/**/__pycache__/
+.pytest_cache/
+.ruff_cache/
+notebooks/.ipynb_checkpoints/
+*.mp3

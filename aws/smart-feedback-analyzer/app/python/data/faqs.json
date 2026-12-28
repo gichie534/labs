@@ -1,0 +1,38 @@
+[
+  {
+    "id": "faq-01",
+    "category": "shipping",
+    "question": "How long does standard and express shipping take?",
+    "answer": "Standard shipping arrives within 3 to 5 business days across the contiguous US. Express shipping delivers in 1 to 2 business days. If an order is delayed more than 48 hours past its estimate, customers receive an automatic $15 shipping credit."
+  },
+  {
+    "id": "faq-02",
+    "category": "refunds",
+    "question": "What is the Sentilytics refund and return policy?",
+    "answer": "Customers can request a full refund within 30 days of delivery with no restocking fee. Refunds are processed back to the original payment method within 3 to 5 business days after the return label is scanned."
+  },
+  {
+    "id": "faq-03",
+    "category": "dashboard",
+    "question": "Why is the new analytics dashboard UI slow or failing to load?",
+    "answer": "Dashboard slowness is typically caused by browser cache from v2.3 or querying ranges larger than 90 days without filters. Clearing site storage or switching to the 'Last 30 Days' preset resolves 95% of cases; v2.4.2 also ships a 3x query speedup."
+  },
+  {
+    "id": "faq-04",
+    "category": "billing",
+    "question": "How do I dispute a duplicate charge or update my invoice?",
+    "answer": "Duplicate pending authorizations drop automatically within 48 hours. For posted billing discrepancies, open a Billing ticket with your invoice ID; our team credits verified duplicates within 24 hours."
+  },
+  {
+    "id": "faq-05",
+    "category": "support",
+    "question": "What is the customer support response SLA?",
+    "answer": "Standard accounts receive an email response within 12 business hours and live chat in under 5 minutes. Enterprise accounts have a 1-hour P1 SLA with 24/7 phone escalation."
+  },
+  {
+    "id": "faq-06",
+    "category": "privacy",
+    "question": "How is customer feedback data anonymized and secured?",
+    "answer": "All feedback is encrypted in transit (TLS 1.2+) and at rest (S3 SSE-S3/KMS, Kinesis KMS). Direct PII is scrubbed prior to model training and access is audited continuously via AWS CloudTrail."
+  }
+]

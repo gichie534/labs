@@ -1,0 +1,56 @@
+[project]
+name = "smart-feedback-analyzer"
+version = "0.1.0"
+description = "Sentilytics Smart Feedback Analyzer — end-to-end 11-topic AWS ML, MLOps & GenAI lab"
+requires-python = ">=3.11"
+dependencies = [
+    "boto3>=1.35.0",
+    "faiss-cpu>=1.9.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "pillow>=10.4.0",
+    "pydantic>=2.9.0",
+    "sagemaker>=3.34.0",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.14.0",
+    "shap>=0.46.0",
+]
+
+[project.optional-dependencies]
+notebook = [
+    "jupyter>=1.1.0",
+]
+
+[project.scripts]
+feedback-analyzer = "feedback_analyzer.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feedback_analyzer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# AWS Glue pythonshell runs Python 3.9; SageMaker SKLearn 1.2-1 runs Python 3.8/3.9.
+"scripts/glue_clean_etl.py" = ["UP017"]
+"scripts/evaluate_pipeline.py" = ["UP017"]
+"src/feedback_analyzer/ml/train_classifier.py" = ["UP017"]
+"src/feedback_analyzer/ml/train_forecaster.py" = ["UP017"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

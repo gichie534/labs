@@ -1,0 +1,218 @@
+version: '3'
+
+# Loaded once, relative to the lab root; visible to every task regardless of its `dir:`.
+dotenv: ['.env']
+
+# Full 11-topic lifecycle for aws/smart-feedback-analyzer (OpenTofu 1.13.13 + Terragrunt 1.2.4).
+#
+# COST: fmt/validate/lint/plan/build/test are 100% cost-free. Only `up` and the live AWS workflow
+# tasks create or invoke cloud resources. Always run `task down` when finished — it destroys any
+# SDK-managed SageMaker endpoints/pipelines before running `terragrunt run --all destroy`.
+
+vars:
+  REGION: '{{.AWS_REGION | default "us-east-1"}}'
+  PY_DIR: app/python
+
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+
+  init-env:
+    desc: Create a local .env from .env.example (no-op if .env already exists)
+    cmds:
+      - |
+        if [ -f .env ]; then
+          echo ".env already exists — leaving it untouched."
+        else
+          cp .env.example .env
+          echo "Created .env from .env.example — fill in your values."
+        fi
+
+  fmt:
+    desc: Format Terragrunt HCL and Python code (cost-free)
+    cmds:
+      - terragrunt hcl format
+      - uv --directory {{.PY_DIR}} run ruff format .
+
+  validate:
+    desc: Validate all 17 Terragrunt/OpenTofu units offline (cost-free, no state bucket needed)
+    deps: [build]
+    dir: infra
+    env:
+      TG_OFFLINE_VALIDATE: 'true'
+    cmds:
+      - terragrunt run --all --non-interactive -- validate
+
+  lint:
+    desc: Lint OpenTofu/Terragrunt and Python with Ruff (cost-free)
+    cmds:
+      - uv --directory {{.PY_DIR}} run ruff check .
+
+  plan:
+    desc: Plan all enabled OpenTofu/Terragrunt units (cost-free; builds Lambda zips first)
+    deps: [build]
+    dir: infra
+    cmds:
+      - terragrunt run --all plan
+
+  build:
+    desc: Package the 3 Lambda deployment zips into build/ (cost-free)
+    cmds:
+      - uv --directory {{.PY_DIR}} run python scripts/build_lambdas.py
+
+  test:
+    desc: Run cost-free Python unit tests covering all 11 syllabus topics
+    cmds:
+      - uv --directory {{.PY_DIR}} run pytest -v
+
+  state-bootstrap:
+    desc: Create the S3 remote-state bucket (run once; requires TF_STATE_BUCKET + AWS creds)
+    dir: infra
+    cmds:
+      - terragrunt backend bootstrap --all --non-interactive
+
+  up:
+    desc: Provision all enabled AWS infrastructure via OpenTofu + Terragrunt
+    deps: [build]
+    dir: infra
+    cmds:
+      - terragrunt run --all apply --non-interactive
+
+  down:
+    desc: Clean up SDK-managed SageMaker resources, then destroy all OpenTofu/Terragrunt units
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer cleanup-sagemaker || true
+      - task: _tf-destroy
+
+  _tf-destroy:
+    internal: true
+    dir: infra
+    cmds:
+      - terragrunt run --all destroy --non-interactive
+
+  # ---------------------------------------------------------------------------
+  # 11-Topic ML, MLOps & GenAI Workflow Tasks
+  # ---------------------------------------------------------------------------
+
+  produce:
+    desc: 'Topics 1 & 9: Stream realistic JSON feedback events to Kinesis (and batch upload to S3)'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer produce
+
+  ingest-multimodal:
+    desc: 'Topic 9: Generate a sample scanned form + Polly voice complaint and ingest via Textract & Transcribe'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer ingest-multimodal
+
+  compare-analytics:
+    desc: 'Topic 1: Run Athena SQL queries and output Athena vs Lake Formation vs Redshift comparison'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer compare-analytics
+
+  etl:
+    desc: 'Topic 2: Upload & run Glue cleaning/outlier/normalization ETL and ingest into SageMaker Feature Store'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer run-etl
+
+  train:
+    desc: 'Topic 3: Train sentiment classifier (P/R/F1) + complaint forecaster (MAE/RMSE) on SageMaker and register'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer train
+
+  mlops-pipeline:
+    desc: 'Topic 10: Upsert & run SageMaker retraining pipeline with SHAP + fairness gate -> Model Registry'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer mlops-pipeline
+
+  notebook:
+    desc: 'Topic 3 (Alt B): Launch Jupyter Notebook for notebooks/sagemaker_train.ipynb'
+    cmds:
+      - uv --directory {{.PY_DIR}} run jupyter notebook ../../notebooks/sagemaker_train.ipynb
+
+  open-studio:
+    desc: 'Generate a 1-click presigned Amazon SageMaker Studio URL (requires ENABLE_SAGEMAKER_STUDIO=true)'
+    cmds:
+      - |
+        DOMAIN_ID=$(aws sagemaker list-domains --region {{.REGION}} --query "Domains[?DomainName=='{{.LAB_PREFIX | default "smart-feedback"}}-studio'].DomainId | [0]" --output text)
+        if [ -z "$DOMAIN_ID" ] || [ "$DOMAIN_ID" = "None" ]; then
+          echo "Studio domain '{{.LAB_PREFIX | default "smart-feedback"}}-studio' not found. Set ENABLE_SAGEMAKER_STUDIO=true and run 'task up'." >&2
+          exit 1
+        fi
+        URL=$(aws sagemaker create-presigned-domain-url --region {{.REGION}} --domain-id "$DOMAIN_ID" --user-profile-name analyst --query AuthorizedUrl --output text)
+        echo "$URL"
+        open "$URL" 2>/dev/null || true
+
+  deploy-model:
+    desc: 'Topic 4: Deploy Serverless (default) or Multi-Model Realtime SageMaker endpoint'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer deploy-model
+
+  predict:
+    desc: 'Topic 4: Invoke the deployed SageMaker endpoint and log predictions to S3'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer predict
+
+  check-drift:
+    desc: 'Topic 4: Compute PSI & Kolmogorov-Smirnov drift vs training baseline and publish to CloudWatch'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer check-drift
+
+  destroy-model:
+    desc: 'Topic 4: Delete active SageMaker endpoint, endpoint config, and models'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer cleanup-sagemaker
+
+  eval-prompts:
+    desc: 'Topic 7: Evaluate zero-shot vs few-shot prompts (summarization, classification, recommendation)'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer eval-prompts
+
+  build-rag:
+    desc: 'Topic 6: Embed data/faqs.json with Bedrock Titan v2, build FAISS index, and upload to S3'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer build-rag
+
+  ask-faq:
+    desc: 'Topic 6: Query the FAISS FAQ index + Bedrock Converse (pass QUESTION="...")'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer ask-faq "{{.QUESTION | default "What is your refund policy?"}}"
+
+  compare-fm:
+    desc: 'Topic 6: Compare Zero-Shot vs Few-Shot vs FAISS-RAG and output Fine-Tuning vs RAG matrix'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer compare-fm
+
+  summarize:
+    desc: 'Topic 5: Summarize live S3 processed feedback + draft top-3 email replies via Bedrock Converse'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer summarize
+
+  chat-bot:
+    desc: 'Topic 8: Chat with Lex V2 bot and synthesize Amazon Polly MP3 response (pass TEXT="...")'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer chat-bot "{{.TEXT | default "How is shipping performing this week?"}}"
+
+  report:
+    desc: 'Topic 11: Generate QuickSight S3 manifest.json and local interactive HTML executive dashboard'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer report
+
+  audit:
+    desc: 'Topic 11: Query CloudTrail Event History (Bedrock/Comprehend/SageMaker) and check Config/GuardDuty posture'
+    cmds:
+      - uv --directory {{.PY_DIR}} run feedback-analyzer audit
+
+  e2e:
+    desc: Run the full end-to-end pipeline (produce -> etl -> train -> deploy -> predict -> rag -> summarize -> report -> audit)
+    cmds:
+      - task: produce
+      - task: etl
+      - task: train
+      - task: deploy-model
+      - task: predict
+      - task: check-drift
+      - task: build-rag
+      - task: summarize
+      - task: report
+      - task: audit
