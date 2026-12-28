@@ -8,8 +8,7 @@ include "root" {
 }
 
 terraform {
-  # TODO(release): switch to git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/s3/bucket-notifications?ref=aws-s3-bucket-notifications-v0.1.0 after running catalog Terratest.
-  source = "${get_repo_root()}/../infrastructure-catalog//modules/aws/s3/bucket-notifications"
+  source = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/s3/bucket-notifications?ref=aws-s3-bucket-notifications-v0.1.0"
 }
 
 dependency "data_lake" {

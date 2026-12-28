@@ -7,8 +7,7 @@ include "root" {
 }
 
 terraform {
-  # TODO(release): switch to git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/athena/workgroup?ref=aws-athena-workgroup-v0.1.0 after running catalog Terratest.
-  source = "${get_repo_root()}/../infrastructure-catalog//modules/aws/athena/workgroup"
+  source = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/athena/workgroup?ref=aws-athena-workgroup-v0.1.0"
 }
 
 dependency "data_lake" {

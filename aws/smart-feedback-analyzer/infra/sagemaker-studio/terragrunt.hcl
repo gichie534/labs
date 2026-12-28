@@ -8,8 +8,7 @@ include "root" {
 }
 
 terraform {
-  # TODO(release): switch to git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/sagemaker/studio-domain?ref=aws-sagemaker-studio-domain-v0.1.0 after running catalog Terratest.
-  source = "${get_repo_root()}/../infrastructure-catalog//modules/aws/sagemaker/studio-domain"
+  source = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/sagemaker/studio-domain?ref=aws-sagemaker-studio-domain-v0.1.0"
 }
 
 exclude {

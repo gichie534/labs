@@ -83,9 +83,9 @@ task chat-bot TEXT="How is shipping performing this week?"
 task down
 ```
 
-## Pinned Catalog Modules & Release TODOs
+## Pinned Catalog Modules
 
-### Already Pinned (`?ref=` git tags)
+### Core Catalog Modules (`?ref=` git tags)
 - `modules/aws/s3-bucket` — `aws-s3-bucket-v0.3.0` (`infra/data-lake`)
 - `modules/aws/sns-topic` — `aws-sns-topic-v0.1.0` (`infra/alerts`)
 - `modules/aws/kinesis-stream` — `aws-kinesis-stream-v0.1.0` (`infra/stream`)
@@ -93,10 +93,9 @@ task down
 - `modules/aws/lambda` — `aws-lambda-v0.3.0` (`infra/processor-lambda`, `infra/intake-lambda`, `infra/lex-lambda`)
 - `modules/aws/vpc` — `aws-vpc-v0.1.0` (`infra/studio-vpc`, opt-in when `ENABLE_SAGEMAKER_STUDIO=true`)
 
-### New Service-Grouped Catalog Modules (Local Paths — TODO Release After Terratest)
-> These 10 modules live in `infrastructure-catalog/modules/aws/<service>/<concern>/` and pass `task check`. Once you run live sandbox Terratest (`task test MODULE=aws/<service>/<concern>`) and tag/push in `infrastructure-catalog`, switch each unit's `source` from `${get_repo_root()}/../infrastructure-catalog//...` to the pinned `?ref=` tag below:
+### Service-Grouped Catalog Modules (`?ref=` git tags)
 
-| Unit | Catalog Path | Target Tag (`TODO(release)`) |
+| Unit | Catalog Path | Pinned Tag |
 | :--- | :--- | :--- |
 | `infra/processor-trigger` | `modules/aws/lambda/event-source-mapping` | `aws-lambda-event-source-mapping-v0.1.0` |
 | `infra/intake-notifications` | `modules/aws/s3/bucket-notifications` | `aws-s3-bucket-notifications-v0.1.0` |

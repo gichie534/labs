@@ -7,8 +7,7 @@ include "root" {
 }
 
 terraform {
-  # TODO(release): switch to git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/sagemaker/feature-group?ref=aws-sagemaker-feature-group-v0.1.0 after running catalog Terratest.
-  source = "${get_repo_root()}/../infrastructure-catalog//modules/aws/sagemaker/feature-group"
+  source = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/sagemaker/feature-group?ref=aws-sagemaker-feature-group-v0.1.0"
 }
 
 dependency "data_lake" {

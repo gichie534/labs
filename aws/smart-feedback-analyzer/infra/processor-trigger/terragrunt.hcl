@@ -6,8 +6,7 @@ include "root" {
 }
 
 terraform {
-  # TODO(release): switch to git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/lambda/event-source-mapping?ref=aws-lambda-event-source-mapping-v0.1.0 after running catalog Terratest.
-  source = "${get_repo_root()}/../infrastructure-catalog//modules/aws/lambda/event-source-mapping"
+  source = "git::https://github.com/gichie534/infrastructure-catalog.git//modules/aws/lambda/event-source-mapping?ref=aws-lambda-event-source-mapping-v0.1.0"
 }
 
 dependency "stream" {
