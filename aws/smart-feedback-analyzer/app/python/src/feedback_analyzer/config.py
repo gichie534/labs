@@ -58,6 +58,10 @@ class LabConfig:
         return f"{self.lab_prefix}-assistant"
 
     @property
+    def lex_fulfillment_lambda_name(self) -> str:
+        return f"{self.lab_prefix}-lex-fulfillment"
+
+    @property
     def sagemaker_role_name(self) -> str:
         return f"{self.model_package_group}-sagemaker-exec"
 

@@ -1,7 +1,7 @@
 [project]
 name = "smart-feedback-analyzer"
 version = "0.1.0"
-description = "Sentilytics Smart Feedback Analyzer — end-to-end 11-topic AWS ML, MLOps & GenAI lab"
+description = "Smart Feedback Analyzer — end-to-end 11-topic AWS ML, MLOps & GenAI lab"
 requires-python = ">=3.11"
 dependencies = [
     "boto3>=1.35.0",

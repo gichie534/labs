@@ -21,11 +21,7 @@ def load_context_from_s3(s3_client: Any, bucket: str) -> str:
             chunks.append(f"[{key}]\n{body[:3000]}")
         except Exception:
             continue
-    return (
-        "\n\n".join(chunks)
-        if chunks
-        else "All Sentilytics core services are currently operational."
-    )
+    return "\n\n".join(chunks) if chunks else "All core services are currently operational."
 
 
 def build_lex_response(intent_name: str, message: str) -> dict[str, Any]:
@@ -56,7 +52,7 @@ def lambda_handler(
     context_text = load_context_from_s3(s3, bucket)
 
     prompt = (
-        "You are Sentilytics Support Assistant speaking through Amazon Lex and Amazon Polly. "
+        "You are a Customer Support Assistant speaking through Amazon Lex and Amazon Polly. "
         "Answer in 2 concise, spoken-friendly sentences grounded strictly in the context below.\n\n"
         f"Intent: {intent_name}\n"
         f"Context:\n{context_text}\n\n"

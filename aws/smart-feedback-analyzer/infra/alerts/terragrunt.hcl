@@ -11,7 +11,7 @@ terraform {
 
 inputs = {
   name         = "${include.root.locals.lab_prefix}-alerts"
-  display_name = "Sentilytics Alerts"
+  display_name = "Smart Feedback Alerts"
 
   tags = {
     Environment = "lab"

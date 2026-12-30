@@ -20,7 +20,7 @@ dependency "lex_lambda" {
 
 inputs = {
   name                    = "${include.root.locals.lab_prefix}-assistant"
-  description             = "Sentilytics conversational assistant powered by Lex V2, Polly, and Bedrock."
+  description             = "Smart Feedback Analyzer conversational assistant powered by Lex V2, Polly, and Bedrock."
   locale_id               = "en_US"
   voice_id                = "Joanna"
   voice_engine            = "neural"
@@ -38,7 +38,7 @@ inputs = {
     }
 
     AskFAQ = {
-      description = "Answer customer policy and product questions grounded in the Sentilytics FAQ knowledge base."
+      description = "Answer customer policy and product questions grounded in the FAQ knowledge base."
       sample_utterances = [
         "What is your refund policy",
         "How long does shipping take",

@@ -20,7 +20,7 @@ dependency "data_lake" {
 
 inputs = {
   name                        = "${include.root.locals.lab_prefix}-sentiment-models"
-  description                 = "Versioned sentiment classifiers and complaint volume forecasters for Sentilytics."
+  description                 = "Versioned sentiment classifiers and complaint volume forecasters for Smart Feedback Analyzer."
   s3_bucket_arns              = [dependency.data_lake.outputs.arn]
   enable_feature_store_access = true
 

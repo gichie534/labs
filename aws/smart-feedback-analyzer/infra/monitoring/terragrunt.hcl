@@ -1,5 +1,5 @@
 # Topic 11: Service-agnostic CloudWatch monitoring module wired with workload-specific widgets and
-# alarms for Kinesis, Firehose, Lambda, SageMaker, and custom Sentilytics/ML drift & fairness metrics.
+# alarms for Kinesis, Firehose, Lambda, SageMaker, and custom SmartFeedback/ML drift & fairness metrics.
 
 include "root" {
   path   = find_in_parent_folders("root.hcl")
@@ -118,9 +118,9 @@ inputs = {
           height = 6
           properties = {
             region = local.region
-            title  = "Sentilytics ML Quality: Drift (PSI) & Fairness (DPD)"
+            title  = "ML Quality: Drift (PSI) & Fairness (DPD)"
             metrics = [
-              ["Sentilytics/ML", "PredictionDriftPSI", "Pipeline", local.prefix, { stat = "Maximum" }],
+              ["SmartFeedback/ML", "PredictionDriftPSI", "Pipeline", local.prefix, { stat = "Maximum" }],
               [".", "DemographicParityDiff", ".", ".", { stat = "Maximum" }],
               [".", "ValidationF1", ".", ".", { stat = "Average" }],
             ]
@@ -152,7 +152,7 @@ inputs = {
 
     "${local.prefix}-ml-drift-psi" = {
       description = "Alerts when Population Stability Index (PSI) exceeds 0.25 (significant distribution drift)."
-      namespace   = "Sentilytics/ML"
+      namespace   = "SmartFeedback/ML"
       metric_name = "PredictionDriftPSI"
       dimensions  = { Pipeline = local.prefix }
       statistic   = "Maximum"
@@ -165,7 +165,7 @@ inputs = {
       description      = "Alerts when unhandled Python exceptions appear in feedback-processor Lambda logs."
       log_group_name   = dependency.processor.outputs.log_group_name
       pattern          = "ERROR"
-      metric_namespace = "Sentilytics/Logs"
+      metric_namespace = "SmartFeedback/Logs"
       metric_name      = "ProcessorLogErrors"
       threshold        = 1
     }

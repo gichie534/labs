@@ -1,1 +1,1 @@
-"""Sentilytics Smart Feedback Analyzer package."""
+"""Smart Feedback Analyzer package."""

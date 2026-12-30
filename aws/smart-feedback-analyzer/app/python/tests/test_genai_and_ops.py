@@ -14,7 +14,10 @@ from feedback_analyzer.genai.bedrock_service import (
     evaluate_zero_vs_few_shot,
     summarize_feedback_and_draft_replies,
 )
-from feedback_analyzer.genai.lex_polly_client import render_sample_feedback_form_png
+from feedback_analyzer.genai.lex_polly_client import (
+    ensure_lex_locale_ready,
+    render_sample_feedback_form_png,
+)
 from feedback_analyzer.genai.prompts import (
     ClassificationOutput,
     build_classification_prompt,
@@ -192,7 +195,7 @@ def test_multimodal_png_reporting_and_audit():
         },
         drift={"psi": 0.04, "drift_severity": "NONE"},
     )
-    assert "Sentilytics Smart Feedback Analyzer" in html_doc
+    assert "Smart Feedback Analyzer" in html_doc
     assert "slow dashboard" in html_doc
     assert "22.5" in html_doc
 
@@ -212,3 +215,35 @@ def test_multimodal_png_reporting_and_audit():
     audit = run_full_audit(_cfg(), cloudtrail_client=ct, config_client=cfg_cli, guardduty_client=gd)
     assert len(audit["cloudtrail_ai_events_24h"]["bedrock.amazonaws.com"]) == 1
     assert audit["security_posture"]["guardduty"]["enabled"] is False
+
+
+def test_ensure_lex_locale_ready_attaches_lambda_and_builds():
+    lex_models = MagicMock()
+    lex_models.describe_bot_alias.return_value = {
+        "botAliasName": "TestBotAlias",
+        "botVersion": "DRAFT",
+        "botAliasLocaleSettings": {"en_US": {"enabled": True}},
+    }
+    lex_models.describe_bot_locale.side_effect = [
+        {"botLocaleStatus": "NotBuilt"},
+        {"botLocaleStatus": "Built"},
+    ]
+    lam = MagicMock()
+    lam.get_function.return_value = {
+        "Configuration": {
+            "FunctionArn": "arn:aws:lambda:us-east-1:123456789012:function:smart-feedback-lex-fulfillment"
+        }
+    }
+
+    res = ensure_lex_locale_ready(
+        _cfg(),
+        "BOT123",
+        lex_models_client=lex_models,
+        lambda_client=lam,
+        poll_interval_seconds=0.0,
+    )
+    assert res == {"locale_status": "Built", "lambda_attached": True}
+    lex_models.update_bot_alias.assert_called_once()
+    lex_models.build_bot_locale.assert_called_once_with(
+        botId="BOT123", botVersion="DRAFT", localeId="en_US"
+    )

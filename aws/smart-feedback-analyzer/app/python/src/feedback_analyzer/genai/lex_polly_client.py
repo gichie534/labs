@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,7 @@ from feedback_analyzer.config import LabConfig, lab_root
 def render_sample_feedback_form_png(text_lines: list[str] | None = None) -> bytes:
     """Render a clean scanned-paper feedback form PNG for Amazon Textract OCR testing."""
     lines = text_lines or [
-        "SENTILYTICS CUSTOMER FEEDBACK FORM",
+        "CUSTOMER FEEDBACK FORM",
         "Customer ID: CUST-FORM-901",
         "Channel: Paper Mail-In",
         "Rating: 2 / 5",
@@ -71,7 +72,7 @@ def ingest_multimodal_samples(
 
     audio_key = f"intake/audio/sample-voice-{run_tag}.mp3"
     voice_mp3 = synthesize_polly_mp3(
-        "Hello Sentilytics support, I love the product quality, but my express shipment was "
+        "Hello customer support, I love the product quality, but my express shipment was "
         "delayed by three days and I need an update.",
         region=cfg.region,
         polly_client=polly_client,
@@ -84,6 +85,73 @@ def ingest_multimodal_samples(
     }
 
 
+def ensure_lex_locale_ready(
+    cfg: LabConfig,
+    bot_id: str,
+    *,
+    bot_alias_id: str = "TSTALIASID",
+    locale_id: str = "en_US",
+    lex_models_client: Any | None = None,
+    lambda_client: Any | None = None,
+    poll_interval_seconds: float = 3.0,
+    max_polls: int = 40,
+) -> dict[str, Any]:
+    """Attach the fulfillment Lambda to the test alias (if missing) and build the DRAFT locale.
+
+    OpenTofu/Terraform creates `aws_lexv2models_bot`, `bot_locale`, and `intent` resources in
+    `NotBuilt` state and does not bind the Lambda code hook onto `TSTALIASID`. Lex V2 rejects
+    `RecognizeText` with `ResourceNotFoundException` until the locale reaches `Built`.
+    """
+    lex_models = lex_models_client or boto3.client("lexv2-models", region_name=cfg.region)
+    lam = lambda_client or boto3.client("lambda", region_name=cfg.region)
+
+    alias = lex_models.describe_bot_alias(botId=bot_id, botAliasId=bot_alias_id)
+    locale_settings = dict(alias.get("botAliasLocaleSettings") or {})
+    cur_locale = dict(locale_settings.get(locale_id) or {"enabled": True})
+    lambda_attached = bool((cur_locale.get("codeHookSpecification") or {}).get("lambdaCodeHook"))
+
+    if not lambda_attached:
+        fn_arn = lam.get_function(FunctionName=cfg.lex_fulfillment_lambda_name)["Configuration"][
+            "FunctionArn"
+        ]
+        cur_locale["enabled"] = True
+        cur_locale["codeHookSpecification"] = {
+            "lambdaCodeHook": {"lambdaARN": fn_arn, "codeHookInterfaceVersion": "1.0"}
+        }
+        locale_settings[locale_id] = cur_locale
+        lex_models.update_bot_alias(
+            botId=bot_id,
+            botAliasId=bot_alias_id,
+            botAliasName=alias["botAliasName"],
+            botVersion=alias.get("botVersion", "DRAFT"),
+            botAliasLocaleSettings=locale_settings,
+        )
+        lambda_attached = True
+
+    locale = lex_models.describe_bot_locale(botId=bot_id, botVersion="DRAFT", localeId=locale_id)
+    status = locale.get("botLocaleStatus", "NotBuilt")
+    if status != "Built":
+        if status in {"NotBuilt", "ReadyExpressTesting", "Failed"}:
+            lex_models.build_bot_locale(botId=bot_id, botVersion="DRAFT", localeId=locale_id)
+        for _ in range(max_polls):
+            time.sleep(poll_interval_seconds)
+            locale = lex_models.describe_bot_locale(
+                botId=bot_id, botVersion="DRAFT", localeId=locale_id
+            )
+            status = locale.get("botLocaleStatus", "")
+            if status == "Built":
+                break
+            if status == "Failed":
+                reasons = locale.get("failureReasons") or ["unknown failure"]
+                raise RuntimeError(f"Lex V2 locale '{locale_id}' build failed: {reasons}")
+        if status != "Built":
+            raise RuntimeError(
+                f"Lex V2 locale '{locale_id}' did not reach Built status (last={status})."
+            )
+
+    return {"locale_status": status, "lambda_attached": lambda_attached}
+
+
 def chat_with_lex_and_polly(
     cfg: LabConfig,
     user_text: str,
@@ -92,6 +160,7 @@ def chat_with_lex_and_polly(
     bot_alias_id: str = "TSTALIASID",
     lex_models_client: Any | None = None,
     lex_runtime_client: Any | None = None,
+    lambda_client: Any | None = None,
     polly_client: Any | None = None,
 ) -> dict[str, Any]:
     """Send text to Amazon Lex V2 (`recognize_text`) and save spoken Amazon Polly MP3 reply."""
@@ -105,6 +174,15 @@ def chat_with_lex_and_polly(
         if not match:
             raise RuntimeError(f"Lex V2 bot '{cfg.lex_bot_name}' not found — run `task up` first.")
         resolved_bot_id = match["botId"]
+
+    ensure_lex_locale_ready(
+        cfg,
+        resolved_bot_id,
+        bot_alias_id=bot_alias_id,
+        locale_id="en_US",
+        lex_models_client=lex_models,
+        lambda_client=lambda_client,
+    )
 
     resp = lex_rt.recognize_text(
         botId=resolved_bot_id,

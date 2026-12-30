@@ -1,7 +1,7 @@
 # aws/smart-feedback-analyzer
 
 Self-contained, OpenTofu (`1.13.13`) + Terragrunt (`1.2.4`) + `uv`-managed Python lab implementing
-the full 11-topic **Sentilytics Smart Feedback Analyzer** ML, MLOps, and GenAI capstone on AWS —
+the full 11-topic **Smart Feedback Analyzer** ML, MLOps, and GenAI capstone on AWS —
 from streaming and multimodal ingestion (Kinesis, Firehose, Lambda, Comprehend, Textract,
 Transcribe) through serverless analytics and ETL (Glue, Athena, SageMaker Feature Store),
 classification/forecasting/SHAP fairness/drift (SageMaker Pipelines, Model Registry, Serverless &
@@ -23,10 +23,10 @@ Scanned Form PNG + Polly Audio (`task ingest-multimodal`)           ▼
      ┌───────────────────────────────┬────────────────────────────────────────────────┼────────────────────────────┐
      ▼                               ▼                                                ▼                            ▼
 Glue Catalog + Athena         Glue ETL + Feature Store                     SageMaker ML & MLOps             Bedrock + FAISS + Lex/Polly
-- Serverless SQL ($5/TB)      - Impute, IQR outliers, normalize            - Classifier (P/R/F1)            - Converse API weekly summary
+- Serverless SQL ($5/TB)      - Median impute, IQR outliers, normalize     - Classifier (P/R/F1)            - Converse API weekly summary
 - Compare vs Redshift /       - Offline S3 Feature Group                   - Forecaster (MAE/RMSE)          - Few-shot prompt eval
-  Lake Formation                (`feedback-features`)                      - SHAP + Fairness (DPD/DI/CI)    - Titan v2 + FAISS FAQ RAG
-                                                                           - Pipeline -> Model Registry     - Lex V2 + Polly voice bot
+  Lake Formation                (`smart-feedback-features`)                - SHAP + Fairness (DPD/DI/CI)    - Titan v2 + FAISS FAQ RAG
+                                                                           - SDK v3 Pipeline -> Registry    - Lex V2 + Polly voice bot
                                                                            - Serverless / MME + PSI drift
      └───────────────────────────────┴────────────────────────────────────────────────┴────────────────────────────┘
                                                                                       ▼
@@ -38,16 +38,15 @@ Glue Catalog + Athena         Glue ETL + Feature Store                     SageM
 | Topic | Syllabus Area | Task Command(s) | Key AWS Services / Implementation |
 | :---: | :--- | :--- | :--- |
 | 1 | Data Storage & Ingestion | `task produce`, `task compare-analytics` | Kinesis Data Stream, Firehose (`raw/`), S3, Glue Catalog + Athena vs Lake Formation / Redshift comparison |
-| 2 | Data Analysis & Processing | `task etl` | Glue Python Shell ETL (`0.0625 DPU`: impute, IQR outliers, normalize) + SageMaker Feature Store |
+| 2 | Data Analysis & Processing | `task etl` | Glue Python Shell ETL (`0.0625 DPU`: median impute, IQR outliers, normalize) + SageMaker Feature Store (`PutRecord`) |
 | 3 | ML Fundamentals | `task train`, `task notebook` | SKLearn `1.2-1` Binary Classifier (P/R/F1/AUC) + Complaint Forecaster (MAE/RMSE/MAPE) + `notebooks/sagemaker_train.ipynb` |
-| 4 | Evaluation & Deployment | `task deploy-model`, `task predict`, `task check-drift` | Serverless (`$0` idle) or Multi-Model Endpoint + `DataCaptureConfig`; PSI & KS drift → CloudWatch |
+| 4 | Evaluation & Deployment | `task deploy-model`, `task predict`, `task check-drift` | Serverless (`$0` idle) or Multi-Model Realtime Endpoint + S3 prediction logging; PSI & KS drift → CloudWatch |
 | 5 | Generative AI | `task summarize` | Amazon Bedrock Converse API (`us.amazon.nova-lite-v1:0`) weekly summary + top-3 complaint email replies |
 | 6 | Foundation Models | `task build-rag`, `task ask-faq`, `task compare-fm` | Bedrock Titan Text Embeddings v2 + `faiss-cpu` S3 vector index + Fine-Tuning vs RAG matrix |
-| 7 | Prompt Engineering | `task eval-prompts
-task open-studio       # opens 1-click SageMaker Studio URL (requires ENABLE_SAGEMAKER_STUDIO=true)` | Versioned zero-shot vs few-shot prompts (summarize, classify, recommend) with Pydantic JSON validation |
-| 8 | AWS GenAI Services | `task chat-bot` | Amazon Lex V2 (`SentilyticsAssistant`) + Amazon Polly neural voice (`Joanna`) + Bedrock fulfillment Lambda |
+| 7 | Prompt Engineering | `task eval-prompts` | Versioned zero-shot vs few-shot prompts (summarize, classify, recommend) with Pydantic JSON validation |
+| 8 | AWS GenAI Services | `task chat-bot` | Amazon Lex V2 (`smart-feedback-assistant`) + Amazon Polly neural voice (`Joanna`) + Bedrock fulfillment Lambda |
 | 9 | Managed AI Services | `task produce`, `task ingest-multimodal` | Comprehend (sentiment, entities, key phrases), Textract (scanned forms), Transcribe (audio) |
-| 10 | SageMaker & MLOps | `task mlops-pipeline` | SageMaker Pipeline (Train → Evaluate + open-source **SHAP & fairness** → Condition Gate → Model Registry) |
+| 10 | SageMaker & MLOps | `task mlops-pipeline`, `task open-studio` | SageMaker Python SDK v3 Pipeline (`ModelTrainer` → `ScriptProcessor` + fairness → `ConditionStep` → `ModelStep`), SHAP & fairness, opt-in Studio Domain |
 | 11 | Monitoring & Compliance | `task report`, `task audit` | CloudWatch Dashboard/Alarms, QuickSight S3 manifest + local HTML dashboard, CloudTrail Event History, opt-in Config & GuardDuty |
 
 ## Quickstart
@@ -83,38 +82,12 @@ task chat-bot TEXT="How is shipping performing this week?"
 task down
 ```
 
-## Pinned Catalog Modules
-
-### Core Catalog Modules (`?ref=` git tags)
-- `modules/aws/s3-bucket` — `aws-s3-bucket-v0.3.0` (`infra/data-lake`)
-- `modules/aws/sns-topic` — `aws-sns-topic-v0.1.0` (`infra/alerts`)
-- `modules/aws/kinesis-stream` — `aws-kinesis-stream-v0.1.0` (`infra/stream`)
-- `modules/aws/kinesis-firehose` — `aws-kinesis-firehose-v0.1.0` (`infra/delivery`)
-- `modules/aws/lambda` — `aws-lambda-v0.3.0` (`infra/processor-lambda`, `infra/intake-lambda`, `infra/lex-lambda`)
-- `modules/aws/vpc` — `aws-vpc-v0.1.0` (`infra/studio-vpc`, opt-in when `ENABLE_SAGEMAKER_STUDIO=true`)
-
-### Service-Grouped Catalog Modules (`?ref=` git tags)
-
-| Unit | Catalog Path | Pinned Tag |
-| :--- | :--- | :--- |
-| `infra/processor-trigger` | `modules/aws/lambda/event-source-mapping` | `aws-lambda-event-source-mapping-v0.1.0` |
-| `infra/intake-notifications` | `modules/aws/s3/bucket-notifications` | `aws-s3-bucket-notifications-v0.1.0` |
-| `infra/analytics-glue` | `modules/aws/glue/etl` | `aws-glue-etl-v0.1.0` |
-| `infra/analytics-athena` | `modules/aws/athena/workgroup` | `aws-athena-workgroup-v0.1.0` |
-| `infra/sagemaker-registry` | `modules/aws/sagemaker/model-registry` | `aws-sagemaker-model-registry-v0.1.0` |
-| `infra/sagemaker-features` | `modules/aws/sagemaker/feature-group` | `aws-sagemaker-feature-group-v0.1.0` |
-| `infra/sagemaker-studio` | `modules/aws/sagemaker/studio-domain` | `aws-sagemaker-studio-domain-v0.1.0` |
-| `infra/lex-bot` | `modules/aws/lex/v2-bot` | `aws-lex-v2-bot-v0.1.0` |
-| `infra/monitoring` | `modules/aws/cloudwatch/monitoring` | `aws-cloudwatch-monitoring-v0.1.0` |
-| `infra/guardduty` | `modules/aws/guardduty/detector` | `aws-guardduty-detector-v0.1.0` |
-| `infra/config-compliance` | `modules/aws/config/compliance` | `aws-config-compliance-v0.1.0` |
-
 ## Cost Profile
 
-- `fmt`, `validate`, `lint`, `plan`, `build`, `test`: **\$0**.
-- `up` (idle): ~\$0.015/hr (1 Kinesis shard ≈ \$0.36/day); S3, Firehose, Lambda, Glue Catalog, Athena, SageMaker Feature Store (offline-only), Lex V2, Polly, and Serverless Inference are **\$0 idle**.
-- `SAGEMAKER_ENDPOINT_MODE=multi-model-realtime` provisions 1× `ml.m5.large` (~\$0.115/hr) while deployed — always run `task destroy-model` or `task down`.
-- `ENABLE_GUARDDUTY` and `ENABLE_AWS_CONFIG` default to `false` to prevent singleton conflicts and baseline charges in shared accounts.
+- `fmt`, `validate`, `lint`, `plan`, `build`, `test`: **$0**.
+- `up` (idle): ~$0.015/hr (1 Kinesis shard ≈ $0.36/day); S3, Firehose, Lambda, Glue Catalog, Athena, SageMaker Feature Store (offline-only), Lex V2, Polly, and Serverless Inference are **$0 idle**.
+- `SAGEMAKER_ENDPOINT_MODE=multi-model-realtime` provisions 1× `SAGEMAKER_REALTIME_INSTANCE` (e.g., `ml.c5.large` ~$0.102/hr or `ml.m5.large` ~$0.115/hr) while deployed — always run `task destroy-model` or `task down`.
+- `ENABLE_GUARDDUTY`, `ENABLE_AWS_CONFIG`, and `ENABLE_SAGEMAKER_STUDIO` default to `false` to prevent singleton conflicts and baseline charges (e.g., Studio VPC NAT gateway) in shared accounts.
 
 ## Architecture Decision Records
 

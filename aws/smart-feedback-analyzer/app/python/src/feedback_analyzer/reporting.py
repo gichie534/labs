@@ -77,7 +77,7 @@ def render_executive_html(
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>Sentilytics Executive Feedback Dashboard</title>
+  <title>Executive Feedback Dashboard</title>
   <style>
     body {{ font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 2rem; background: #0f172a; color: #e2e8f0; }}
     h1, h2 {{ color: #38bdf8; }}
@@ -90,7 +90,7 @@ def render_executive_html(
   </style>
 </head>
 <body>
-  <h1>Sentilytics Smart Feedback Analyzer — Executive Report</h1>
+  <h1>Smart Feedback Analyzer — Executive Report</h1>
   <p class="muted">Zero-cost local companion to the Amazon QuickSight S3 manifest (`quicksight/manifest.json`).</p>
 
   <div class="grid">

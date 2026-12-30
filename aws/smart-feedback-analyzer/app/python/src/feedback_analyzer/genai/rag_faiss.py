@@ -161,7 +161,7 @@ def fine_tuning_vs_rag_matrix() -> list[dict[str, str]]:
             "fine_tuning": "Training job cost + Provisioned Throughput hourly commitment on Bedrock.",
         },
         {
-            "dimension": "Best Fit for Sentilytics",
+            "dimension": "Best Fit for This Lab",
             "rag_faiss": "Dynamic FAQ & weekly complaint policy Q&A (chosen default).",
             "fine_tuning": "Consistent brand-voice email styling or narrow high-volume domain classification.",
         },

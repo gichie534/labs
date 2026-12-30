@@ -6,7 +6,7 @@ Accepted
 
 ## Context
 
-The Sentilytics Smart Feedback Analyzer capstone spans 11 AWS ML, MLOps, and GenAI syllabus areas.
+The Smart Feedback Analyzer capstone spans 11 AWS ML, MLOps, and GenAI syllabus areas.
 Several tools and services referenced in the original course materials either conflict with our
 version-pinned IaC conventions (imperative CLI setup, hardcoded bucket names, wildcard IAM) or were
 deprecated / closed to new AWS customers between 2024 and July 2026:
@@ -33,7 +33,7 @@ deprecated / closed to new AWS customers between 2024 and July 2026:
 4. **Official 2026 Service Replacements**:
    - Replace **SageMaker Clarify** with open-source **`shap`** LinearExplainer attributions + group
      fairness metrics (`CI`, `DPD`, `DI` across `channel`) inside standard SageMaker Pipeline
-     evaluation steps, publishing metrics to CloudWatch (`Sentilytics/ML`).
+     evaluation steps, publishing metrics to CloudWatch (`SmartFeedback/ML`).
    - Replace **SageMaker Model Monitor / Debugger** with statistical **PSI & Kolmogorov-Smirnov**
      drift detection over S3 prediction logs published to CloudWatch.
    - Replace **Amazon Forecast** with a SageMaker SKLearn time-series complaint forecaster.

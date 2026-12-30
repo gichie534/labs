@@ -5,7 +5,7 @@ This module implements AWS's recommended replacement:
   - Open-source `shap` LinearExplainer feature attributions on the trained sklearn pipeline,
   - Pre-training Class Imbalance (CI) and post-training Demographic Parity Difference (DPD) &
     Disparate Impact (DI) across sensitive/operational facets (e.g. `channel`: web vs email),
-  - Direct CloudWatch custom metric publication (`Sentilytics/ML`).
+  - Direct CloudWatch custom metric publication (`SmartFeedback/ML`).
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def publish_ml_metrics_to_cloudwatch(
     psi: float | None = None,
     cloudwatch_client: Any | None = None,
 ) -> list[dict[str, Any]]:
-    """Publish validation F1, fairness DPD, and drift PSI to CloudWatch (`Sentilytics/ML`)."""
+    """Publish validation F1, fairness DPD, and drift PSI to CloudWatch (`SmartFeedback/ML`)."""
     metric_data: list[dict[str, Any]] = []
     dims = [{"Name": "Pipeline", "Value": cfg.lab_prefix}]
 
@@ -116,5 +116,5 @@ def publish_ml_metrics_to_cloudwatch(
 
     if metric_data:
         cw = cloudwatch_client or boto3.client("cloudwatch", region_name=cfg.region)
-        cw.put_metric_data(Namespace="Sentilytics/ML", MetricData=metric_data)
+        cw.put_metric_data(Namespace="SmartFeedback/ML", MetricData=metric_data)
     return metric_data

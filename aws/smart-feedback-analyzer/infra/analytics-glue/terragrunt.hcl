@@ -35,7 +35,7 @@ locals {
 
 inputs = {
   database_name        = local.db_name
-  database_description = "Sentilytics feedback lakehouse tables (raw, processed, curated, predictions)."
+  database_description = "Smart Feedback lakehouse tables (raw, processed, curated, predictions)."
   s3_bucket_arns       = [dependency.data_lake.outputs.arn]
 
   tables = {

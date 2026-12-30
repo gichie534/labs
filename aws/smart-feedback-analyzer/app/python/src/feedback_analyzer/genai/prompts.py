@@ -83,14 +83,14 @@ def build_weekly_summary_prompt(feedback_items: list[str], *, few_shot: bool = T
             'have applied a $15 credit to your account."}]}\n'
         )
     return (
-        f"You are Sentilytics VP of Customer Experience. Analyze this week's customer feedback.\n"
+        f"You are VP of Customer Experience. Analyze this week's customer feedback.\n"
         f"{schema_hint}{example}\nFeedback:\n{joined}\n\nJSON:"
     )
 
 
 def build_recommendation_prompt(issue: str, faq_context: str) -> str:
     return (
-        "You are a Sentilytics Customer Success specialist. Ground your answer strictly in the "
+        "You are a Customer Success specialist. Ground your answer strictly in the "
         "policy context below. Provide a concise, empathetic recommendation and next step.\n\n"
         f"Policy Context:\n{faq_context}\n\nCustomer Concern:\n{issue}\n\nResponse:"
     )

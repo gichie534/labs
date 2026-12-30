@@ -28,7 +28,7 @@ dependency "sagemaker_registry" {
 
 inputs = {
   name                           = "${include.root.locals.lab_prefix}-features"
-  description                    = "Engineered Sentilytics customer feedback features for training and drift baselines."
+  description                    = "Engineered customer feedback features for training and drift baselines."
   role_arn                       = dependency.sagemaker_registry.outputs.execution_role_arn
   record_identifier_feature_name = "feedback_id"
   event_time_feature_name        = "event_time"

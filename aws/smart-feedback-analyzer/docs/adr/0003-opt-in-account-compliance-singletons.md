@@ -21,7 +21,7 @@ Two structural risks arise when provisioning these in a disposable practice lab:
 1. **Service-Agnostic `modules/aws/cloudwatch/monitoring`**: Mirror the repo's existing
    `modules/gcp/monitoring` pattern — the catalog module accepts generic `dashboards`,
    `metric_alarms`, `log_metric_alarms`, and `default_alarm_actions`, keeping all workload-specific
-   Lambda, Kinesis, SageMaker, and `Sentilytics/ML` metric definitions inside the lab's
+   Lambda, Kinesis, SageMaker, and `SmartFeedback/ML` metric definitions inside the lab's
    `infra/monitoring/terragrunt.hcl`.
 2. **Terragrunt `1.2.4` `exclude {}` Blocks for Singletons**: Gate `infra/guardduty` and
    `infra/config-compliance` with `ENABLE_GUARDDUTY` and `ENABLE_AWS_CONFIG` (default `false`),

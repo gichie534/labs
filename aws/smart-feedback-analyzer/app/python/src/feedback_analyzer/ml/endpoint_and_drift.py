@@ -2,7 +2,7 @@
 
 Replaces deprecated SageMaker Model Monitor / Debugger (closed to new AWS customers July 30, 2026)
 with explicit PSI (Population Stability Index) & Kolmogorov-Smirnov drift calculations over S3
-prediction logs published directly to CloudWatch (`Sentilytics/ML`).
+prediction logs published directly to CloudWatch (`SmartFeedback/ML`).
 """
 
 from __future__ import annotations

@@ -36,7 +36,7 @@ tasks:
       - uv --directory {{.PY_DIR}} run ruff format .
 
   validate:
-    desc: Validate all 17 Terragrunt/OpenTofu units offline (cost-free, no state bucket needed)
+    desc: Validate all 19 Terragrunt/OpenTofu units offline (cost-free, no state bucket needed)
     deps: [build]
     dir: infra
     env:

@@ -28,7 +28,7 @@ dependency "analytics_glue" {
 
 inputs = {
   name                           = "${include.root.locals.lab_prefix}-analytics"
-  description                    = "Sentilytics serverless SQL analytics workgroup with 1 GiB scan cap."
+  description                    = "Smart Feedback Analyzer serverless SQL analytics workgroup with 1 GiB scan cap."
   output_location                = "s3://${dependency.data_lake.outputs.bucket}/athena-results/"
   bytes_scanned_cutoff_per_query = 1073741824
   force_destroy                  = true

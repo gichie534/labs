@@ -21,7 +21,7 @@ DEFAULT_NEGATIVE_ALERT_MIN = 0.85
 DEFAULT_CHANNEL = "web"
 COMPREHEND_LANGUAGE_CODE = "en"
 MAX_EXTRACTED_ITEMS = 10
-ALERT_SUBJECT = "Sentilytics High-Confidence Negative Feedback Alert"
+ALERT_SUBJECT = "High-Confidence Negative Feedback Alert"
 
 
 @dataclass(frozen=True)

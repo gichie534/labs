@@ -104,7 +104,7 @@ def cmd_produce(cfg: LabConfig) -> dict[str, Any]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="feedback-analyzer",
-        description="Sentilytics Smart Feedback Analyzer CLI (all 11 syllabus topics).",
+        description="Smart Feedback Analyzer CLI (all 11 syllabus topics).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("produce")

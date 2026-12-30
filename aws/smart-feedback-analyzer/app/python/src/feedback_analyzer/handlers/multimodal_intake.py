@@ -64,7 +64,7 @@ def detect_audio_format(s3_key: str) -> str:
 
 
 def build_transcription_job_name(stem: str) -> str:
-    return f"sentilytics-{stem}-{uuid.uuid4().hex[:8]}"
+    return f"feedback-{stem}-{uuid.uuid4().hex[:8]}"
 
 
 def build_transcript_output_key(prefix: str, job_name: str) -> str:
