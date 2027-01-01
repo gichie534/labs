@@ -55,6 +55,8 @@ deploy/                     # only if the app runs on k8s (manifests / Argo CD A
 ## 4. App (if any)
 
 - Put code under `app/python/...` or `app/go/...`, each with its own tests.
+- For Python apps, always use **`uv`** (`pyproject.toml` + `uv.lock`, `uv sync`) and execute all
+  Python commands, linters, and tests via `uv run ...` (never bare `python`/`python3` or `pip`).
 - For k8s labs, put manifests / an Argo CD `Application` under `deploy/` and use GitOps — the
   cluster's Argo CD reconciles `deploy/`.
 

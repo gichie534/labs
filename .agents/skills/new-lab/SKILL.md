@@ -11,16 +11,16 @@ Follow `labs/AGENTS.md` (and `labs/.kiro/steering/taskfile-conventions.md`) thro
 
 Before writing any files:
 
-1. **Check for model updates (`search_web`)**: Run a quick web search anchored to the current year/month (e.g. `"Google Antigravity" Gemini models lineup thinking tiers <YEAR>`) to check whether Google has released newer Gemini generations, model variants, or reasoning tiers since the baseline below (`Gemini 4`: `Hydrogen`, `Neon`, `Carbon` — last verified Nov 2026).
+1. **Check for model updates (`search_web`)**: Run a quick web search anchored to the current year/month (e.g. `"Google Antigravity" Gemini models lineup thinking tiers <YEAR>`) to check whether Google has released newer Gemini generations, model variants, or reasoning tiers since the baseline below (`Gemini 4`: `Helium`, `Hydrogen`, `Neon`, `Carbon`, plus `XHigh` thinking tiers and `Orchestrator` — last verified Dec 2026).
    - Map any newly released models onto the three execution roles (**Fast Worker**, **Balanced Workhorse**, **Heavy Architect**) based on their reasoning depth, latency, and token efficiency.
    - If `search_web` is unavailable, fall back to the baseline table below and say so briefly.
 2. **Evaluate the requested lab's complexity** (estimated Terragrunt units, whether new `infrastructure-catalog` modules are needed, app/agent runtime complexity, cross-cloud or subtle IAM/networking mechanics) against the rubric below:
 
 | Lab Tier | Typical Signals | Role Split & Baseline Model + Thinking Depth |
 | :--- | :--- | :--- |
-| **Tier 1 — Focused / Single-Concept** | 1–3 Terragrunt units, existing catalog modules only, minimal or no app (e.g. single IAM profile, basic ASG, simple webhook) | **Balanced Workhorse (Medium)** end-to-end — baseline: **Neon (Medium)** *(or **Fast Worker / Hydrogen (High)** for very small labs)* |
-| **Tier 2 — Standard Vertical Slice** | 4–10 Terragrunt units with `dependency` + `mock_outputs`, Go/Python app, K8s/Helm/Argo CD or serverless wiring, standard IAM/WIF | **Balanced Workhorse (High)** end-to-end — baseline: **Neon (High)**; or **Heavy Architect / Carbon (Medium)** for architecture + ADR, then **Neon (Medium/High)** for scaffolding & validation |
-| **Tier 3 — Complex / Multi-Cloud / Platform** | 10+ units, cross-cloud (`aws-gcp/*`), multi-agent/ADK chains, custom MCP/guardrails, tricky routing/BGP/teardown ordering, or designing new `infrastructure-catalog` modules | **Heavy Architect (High)** for architecture, module contracts & ADRs → **Balanced Workhorse (High/Medium)** for unit/app scaffolding and `task validate`/`plan` loops — baseline: **Carbon (High)** → **Neon (High / Medium)** *(use **Fast Worker / Hydrogen (Medium)** only for repetitive boilerplate chores)* |
+| **Tier 1 — Focused / Single-Concept** | 1–3 Terragrunt units, existing catalog modules only, minimal or no app (e.g. single IAM profile, basic ASG, simple webhook) | **Balanced Workhorse (Medium)** or **Fast Worker (High)** end-to-end — baseline: **Neon (Medium)** or **Helium (High)** *(fallback: **Hydrogen (High)**)* |
+| **Tier 2 — Standard Vertical Slice** | 4–10 Terragrunt units with `dependency` + `mock_outputs`, Go/Python app, K8s/Helm/Argo CD or serverless wiring, standard IAM/WIF | **Balanced Workhorse (High)** end-to-end — baseline: **Neon (High)** or **Orchestrator (Neon)** *(pairs Neon planner + Helium executor)*; or **Heavy Architect / Carbon (Medium)** for architecture + ADR, then **Neon (High)** / **Helium (High)** for scaffolding & validation |
+| **Tier 3 — Complex / Multi-Cloud / Platform** | 10+ units, cross-cloud (`aws-gcp/*`), multi-agent/ADK chains, custom MCP/guardrails, tricky routing/BGP/teardown ordering, or designing new `infrastructure-catalog` modules | **Heavy Architect (High)** (or **Neon (XHigh)**) for architecture, module contracts & ADRs → **Balanced Workhorse (High/Medium)** or **Orchestrator (Neon)** for unit/app scaffolding and `task validate`/`plan` loops — baseline: **Carbon (High)** → **Neon (High / Medium)** *(use **Fast Worker / Helium (High/Medium)** for fast multi-file scaffolding & repetitive boilerplate)* |
 
 *(Do not recommend superseded legacy models such as **Argon** if stronger/faster peers cover the same role.)*
 
@@ -70,6 +70,7 @@ deploy/                     # only if the app runs on k8s (manifests / Argo CD A
 ## 4. App (if any)
 
 - Put code under `app/python/...` or `app/go/...`, each with its own tests.
+- For Python apps, always use **`uv`** (`pyproject.toml` + `uv.lock`, `uv sync`) and run every Python tool/script/test through `uv run ...` (never bare `python`/`python3` or `pip`).
 - For k8s labs, put manifests / an Argo CD `Application` under `deploy/` and use GitOps — the cluster's Argo CD reconciles `deploy/`.
 
 ## 5. Automation

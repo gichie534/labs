@@ -28,6 +28,10 @@ inclusion: always
 ## Languages (sample apps)
 
 - **Python** and **Go**.
+- **Python (`uv` required)**: Every lab with Python code manages its environment with **`uv`**
+  (`app/python/pyproject.toml` + committed `uv.lock`) and executes all Python tools, scripts, and
+  tests via **`uv run ...`** (`uv run pytest`, `uv run ruff`, `uv run python -m ...`). Do not use
+  bare `python`/`python3`, global `pip`, or reuse another lab's `.venv`.
 - Module correctness, where it needs asserting, is tested with **Terratest** (Go) in the modules
   repo — apply a red/green discipline to infra the same way as to app code.
 

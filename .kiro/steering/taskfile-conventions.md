@@ -34,6 +34,9 @@ bodies differ. A lab without an app omits `build` and `deploy`.
 ## Conventions
 
 - Run infra tasks against the lab's `infra/` dir (`dir: infra`).
+- For labs containing Python code (`app/python/`), invoke every Python linter, formatter, test, and
+  script through **`uv run ...`** (e.g. `uv run ruff`, `uv run pytest`, `uv run python -m ...`) —
+  never bare `python`/`python3` or `pip`.
 - Use `deps:` for prerequisites (e.g. `deploy` deps on `build` when deploy needs a fresh image).
 - Use `vars:` for repeated values (region, image name, cluster name); avoid hardcoding.
 - Only `up` and `deploy` create cloud resources. Never make them a silent dependency of `test`

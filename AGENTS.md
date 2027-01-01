@@ -33,6 +33,7 @@ This repository (`labs/`) is a personal cloud-engineering **study and practice l
 - **IaC**: Terragrunt for composition, DRY config, remote state (S3 + DynamoDB on AWS; GCS on GCP), and provider generation. Plain Terraform resource definitions belong in `infrastructure-catalog`.
 - **Cloud providers**: AWS and GCP.
 - **Sample apps**: Python (`app/python/...`) and Go (`app/go/...`), each with their own tests.
+  - **Python tooling (`uv` required)**: For any lab containing Python code, always manage dependencies and execute Python commands with **`uv`** (`pyproject.toml` + `uv.lock`, `uv sync`, `uv run pytest`, `uv run ruff`, `uv run python ...`). Never invoke bare `python`/`python3`, global `pip`, or borrow another lab's `.venv`.
 - **Automation**: **Task** (`https://taskfile.dev`, `Taskfile.yml` schema `version: '3'`). Do not assume Make.
 - **Version pinning**: `.terraform-version` and `.terragrunt-version` (single version string each, read by `tenv`), plus `?ref=vX.Y.Z` on module sources.
 
